@@ -1,0 +1,131 @@
+1. Master Portfolio Identity & Positioning
+
+    Identity / Brand: Kevin Angulo Palacios — Luxlith Labs (Systems Architecture, Offensive/Defensive Security & Local-First AI Engineering)
+
+    Core Thesis: Sovereign, local-first infrastructure across heterogeneous hardware (x86_64 Linux workstation, Apple Silicon, non-rooted Android ARM64, and bare-metal 8-bit AVR microcontrollers) designed to eliminate proprietary cloud lock-in while maintaining strict operational auditability.
+
+    Primary Delivery Channels:
+
+        GitHub Profile (README.md + Pinned Repositories): Clean, version-controlled engineering repositories with scrubbed configs, architecture diagrams, and reproducible setup docs.
+
+        Static Portfolio Site / Dossier Index: Lightweight, fast-loading Markdown-driven site linking each repository to its executive case study and architecture diagram.
+
+2. Core Portfolio Pillars (5 Flagship Case Studies)
+
+structure: Executive Summary & Threat/Problem Model → System Topology & Data Flow → Implementation & Edge-Case Engineering → Verification, Telemetry & Failure Modes → Hardening & Next Iterations.
+#	Project Title	Hardware / Stack	Core Engineering & Security Signal
+01	Local-First Agentic Orchestration & Externalized Memory (Hermes + M3GGY Vault)	Linux (ForgeHeaven), systemd user services, Obsidian Markdown corpus (~4,000 files), multi-tier LLM fallback routing	Demonstrates agentic daemon lifecycle management (hermes-gateway.service, hermes-dashboard.service), decoupled persistent state outside model weights, and multi-provider resilience.
+02	Non-Rooted Android Pocket Security & CLI Workstation (SM-A266M)	Samsung Galaxy A26, Termux, kali-rolling, Re:TUI launcher, tbridge (RUN_COMMAND), Shizuku, Tailscale	Proves privilege-constrained systems engineering: bridging a minimal TUI launcher to a full Linux userland over Android IPC without rooting, while preserving overlay mesh networking.
+03	Zero-Hallucination Host & Audio/System Diagnostic Protocol	Linux (ForgeHeaven), ALSA/PipeWire, systemd, atomic verification gates	Highlights operational reliability: read-only discovery before mutation, single-command atomicity, mandatory backup gates, and deterministic stdout verification to prevent cascading state corruption.
+04	Sovereign Edge Networking & Mesh Overlay Architecture	Purchased ISP ONT, custom router topology, Tailscale mesh across Linux/Apple Silicon/Android	Shows network boundary control: separating ISP optical termination from internal routing, encrypted peer-to-peer mesh access without exposed WAN ports, and cross-OS service reachability.
+05	Hardware Cyberdeck & Analog-Digital RF Integration	Arduino Uno clone (ATmega328P), salvaged analog radio modules, audio amplification stage	Demonstrates hardware-software boundary mastery: interfacing legacy analog RF hardware with microcontroller I/O under strict power, thermal, and memory constraints.
+3. Deep-Dive Breakdown of Each Portfolio Entry
+Project 01: Decoupled Agentic Architecture & Externalized State (Hermes + M3GGY)
+
+    Problem Statement: Standard cloud AI agents trap identity, long-term context, and execution state inside proprietary vendor silos or single-model fine-tunes.
+
+    Architecture:
+
+        Execution Plane: Unsandboxed local daemon orchestration on ForgeHeaven managed via systemd --user (hermes-gateway.service and hermes-dashboard.service).
+
+        Routing Plane: Multi-tier fallback routing across local private models and cloud endpoints (Gemini, DeepSeek, Qwen) to prevent single-provider outages or compute-quota stalls from halting workflows.
+
+        State Plane: Externalized Markdown knowledge graph (~4,000 files in Obsidian) acting as model-agnostic persistent memory with direct read/write agent integration.
+
+    Security & Reliability Controls:
+
+        Document the privilege boundary of an unsandboxed local agent: filesystem write scoping, secret isolation (.env / keyring separation), backup/rollback snapshots before config mutation, and audit logging of vault writes.
+
+        Include a sanitized architecture diagram showing how any LLM backend attaches to the same externalized Markdown state store.
+
+Project 02: Non-Rooted ARM64 Pocket Lab & TUI-to-Termux IPC Bridge
+
+    Problem Statement: Stock Android restricts low-level system access, while heavy desktop environments (XFCE/VNC) add latency and battery/RAM overhead on mid-range mobile hardware.
+
+    Architecture:
+
+        Presentation Layer: Re:TUI (com.dvil.tui_renewed) configured as the primary Android launcher (LauncherActivity), stripped of visual bloat and tuned for One UI display cutout insets.
+
+        IPC & Execution Layer: Android RUN_COMMAND permission bridge (tbridge / allow-external-apps = true) delegating short-lived launcher commands and persistent tmux sessions into Termux (com.termux) and kali-rolling.
+
+        Persistence & Connectivity: Coexistence of persistent background mesh (com.tailscale.ipn) and essential user apps within a ~2.2–3.0 GB baseline RAM footprint on a 6 GB device without aggressive process killing.
+
+    Artifacts to Publish:
+
+        Sanitized termux.properties and tbridge diagnostic flow (tbridge -doctor).
+
+        Process memory & WindowManager audit methodology (wm size, wm density, dumpsys window displays, ps -A -o PID,RSS,NAME).
+
+Project 03: Deterministic Systems Administration & Thermal/Hardware Longevity
+
+    Problem Statement: AI-assisted system administration and multi-year hardware workloads fail when commands are chained blindly or thermal limits degrade sustained throughput.
+
+    Architecture & Methodology:
+
+        Execution Discipline: A strict four-gate operational standard—(1) read-only discovery before state mutation, (2) one atomic command per step without chained restarts, (3) zero unrequested GUI/process side effects, and (4) mandatory backup + observable verification after every write.
+
+        Hardware & Thermal Engineering: Multi-year PC teardown, airflow/paste optimization, and sustained thermal-throttling mitigation on ForgeHeaven since 2024.
+
+        Offensive/Defensive Lab Validation: Structured write-ups from TryHackMe and OverTheWire Bandit mapped to Linux privilege escalation, network enumeration, and defensive hardening.
+
+Project 04: Sovereign Home Network & Encrypted Mesh Topology
+
+    Problem Statement: ISP-locked CPE routers obscure traffic flow and force reliance on fragile port-forwarding or cloud relays.
+
+    Architecture:
+
+        Owned optical network terminal (ONT) separated from custom routing/firewall policy.
+
+        Zero-trust encrypted mesh networking via Tailscale linking ForgeHeaven, Apple Silicon, and SM-A266M across cellular and residential NAT boundaries.
+
+        CLI-native communication and service tooling (e.g., himalaya terminal email client, SSH, local dashboards) operating entirely over private mesh IPs.
+
+    Security Artifact: Network topology diagram using RFC 5737 documentation IP ranges (192.0.2.0/24, 198.51.100.0/24) so zero real internal IPs, MAC addresses, or keys are ever leaked.
+
+Project 05: Embedded Cyberdeck & Analog RF Hardware Integration
+
+    Problem Statement: Modern computing abstracts away physical RF and hardware interfaces; building a self-contained portable cyberdeck requires bridging 8-bit digital control with legacy analog electronics.
+
+    Architecture:
+
+        Microcontroller core built on an Arduino Uno clone (ATmega328P) interfacing with salvaged analog radio modules and discrete speaker output.
+
+        Hardware-level power budgeting, signal routing, and enclosure/ergonomic design under the Luxlith Labs hardware banner.
+
+    Artifacts to Publish: Wiring pinout table, schematic diagram, C/C++ firmware source, and bench-test verification notes.
+
+4. Standardized Repository & File Structure
+
+Organize your GitHub under a clean top-level index repository (luxlith-labs-portfolio) plus focused sub-repositories so any reviewer can inspect your architecture in under two minutes:
+Plaintext
+
+luxlith-labs-portfolio/
+├── README.md                          # Executive bio, architecture map, pinned project index
+├── ARCHITECTURE.md                    # Cross-device topology diagram (ForgeHeaven ↔ A266M ↔ Mesh)
+├── 01-hermes-externalized-memory/
+│   ├── README.md                      # Threat model, routing logic, systemd service design
+│   ├── diagrams/vault-topology.svg    # Multi-LLM fallback & Obsidian state flow
+│   └── configs/systemd-template.unit  # Sanitized service unit examples
+├── 02-android-cli-workstation/
+│   ├── README.md                      # Non-rooted SM-A266M + Re:TUI + Termux + Kali architecture
+│   ├── scripts/audit-display-ram.sh   # Read-only ADB diagnostic wrapper
+│   └── docs/tbridge-ipc-setup.md      # RUN_COMMAND permission & IPC boundary guide
+├── 03-sovereign-mesh-networking/
+│   ├── README.md                      # ONT ownership, NAT traversal, Tailscale mesh segmentation
+│   └── diagrams/network-rfc5737.svg   # Scrubbed network diagram (RFC 5737 IPs only)
+├── 04-security-labs-writeups/
+│   ├── overthewire-bandit/            # Privilege & shell mechanics notes
+│   └── tryhackme-investigations/      # MITRE ATT&CK mapped offensive/defensive reports
+└── 05-arduino-rf-cyberdeck/
+    ├── README.md                      # Hardware BOM, analog radio interfacing, power notes
+    ├── firmware/                      # ATmega328P control sketches
+    └── schematics/                    # Pinout & analog stage wiring
+6. Execution Roadmap (Next 4 Milestones)
+
+    Milestone 1 — Public GitHub Hub (luxlith-labs): Initialize the master portfolio repository with your executive summary, cross-device topology diagram, and strict .gitignore.
+
+    Milestone 2 — Publish Case Study #02 (SM-A266M Pocket Rig): Document the Re:TUI + Termux + kali-rolling + Tailscale setup right after finishing the tbridge RUN_COMMAND wiring, including your read-only ADB diagnostic script.
+
+    Milestone 3 — Publish Case Study #01 (Hermes + Externalized Vault): Sanitize your systemd unit files and multi-tier fallback routing diagram into a clean architectural write-up.
+
+    Milestone 4 — Add Security Lab & Hardware Dossiers: Commit 2–3 structured TryHackMe/Bandit investigative reports (with MITRE ATT&CK mapping and remediation steps) alongside your Arduino Uno RF cyberdeck pinout and build log.
