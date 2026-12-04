@@ -1,0 +1,46 @@
+# Non-Rooted ARM64 Pocket Security & CLI Workstation (`SM-A266M`)
+
+**Author:** Kevin Daniel Angulo Palacios — Luxlith Labs  
+**Target Platform:** Samsung Galaxy A26 (`SM-A266M`, non-rooted ARM64, One UI)  
+**Stack:** Re:TUI (`com.dvil.tui_renewed`), Termux (`com.termux`), `kali-rolling` (proot userland), Tailscale (`com.tailscale.ipn`), ADB
+
+---
+
+## 1. Problem Statement & Threat / Constraint Model
+Running a Linux security and administrative environment on a mobile device typically forces a bad trade-off:
+* **Rooting / Custom ROMs:** Breaks hardware-backed keystore attestation, Knox/banking integrity, and OTA stability.
+* **Heavy GUI Linux Containers (XFCE / VNC):** Consumes excessive RAM, introduces display latency, and drains battery on mid-range hardware.
+
+**Objective:** Build a zero-root, terminal-first mobile workstation that separates presentation from execution, maintains encrypted mesh connectivity (`Tailscale`), and keeps total baseline memory consumption below ~3.0 GB on a 6 GB device.
+
+---
+
+## 2. System Topology & Process Ownership Boundary
+
+Rather than treating the Android launcher as a shell emulator, responsibilities are strictly partitioned across Android's IPC boundary:
+
+```text
++-------------------------------------------------------------------+
+|  PRESENTATION & DISPATCH PLANE: Re:TUI (com.dvil.tui_renewed)     |
+|  - Primary Android LauncherActivity (1080x2340 @ 450 dpi)         |
+|  - One UI Camera Cutout Inset Override ("Show camera cutout")      |
+|  - Non-interactive command input, glanceable module panels        |
++---------------------------------+---------------------------------+
+                                  |
+             Android IPC: com.termux.permission.RUN_COMMAND
+             (tbridge / allow-external-apps = true)
+                                  v
++-------------------------------------------------------------------+
+|  EXECUTION & USERLAND PLANE: Termux (com.termux)                  |
+|  - Owns real PTYs, bash/zsh shells, packages, and long-lived jobs |
+|  - Hosts kali-rolling terminal userland & persistent tmux panes   |
+|  - Exposes structured stdout modules back to Re:TUI panels        |
++---------------------------------+---------------------------------+
+                                  |
+                       Encrypted Mesh Overlay
+                                  v
++-------------------------------------------------------------------+
+|  NETWORK PLANE: Tailscale (com.tailscale.ipn)                     |
+|  - Persistent background WireGuard mesh to Linux workstation      |
+|  - Zero exposed WAN ports; direct SSH & service reachability      |
++-------------------------------------------------------------------+
